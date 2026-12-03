@@ -23,11 +23,12 @@ class ZpteRenderer
         if (!is_dir($this->cachePath)) {
             @mkdir($this->cachePath, 0755, true);
         }
-        $GLOBALS['siteConf'] = array(
+        // 引擎路径边界三键：键级合并（不整表覆盖——保留宿主已设的其他键）
+        \Zandy_Template::setSiteConf(array(
             'tplDir' => $this->viewsPath . '/',
             'tplBaseDir' => dirname($this->viewsPath) . '/',
             'tplCacheBaseDir' => $this->cachePath,
-        );
+        ));
         if (isset($this->engineConfig['default_escape'])) {
             \Zandy_Template::setDefaultEscape($this->engineConfig['default_escape']);
         }
