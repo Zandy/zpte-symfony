@@ -1,0 +1,23 @@
+{
+    "name": "zandy/zpte-symfony",
+    "description": "Symfony bridge for Zandy PHP Template Engine — renderer service + bundle wiring",
+    "type": "symfony-bundle",
+    "keywords": ["symfony", "template", "zpte", "renderer"],
+    "license": "MIT",
+    "authors": [{ "name": "Zandy", "homepage": "https://zpte.dev" }],
+    "homepage": "https://zpte.dev",
+    "support": { "source": "https://github.com/Zandy/zpte-symfony" },
+    "require": {
+        "php": ">=8.1",
+        "symfony/framework-bundle": "^6.0|^7.0",
+        "zandy/php-template-engine": "^1.18 || dev-main"
+    },
+    "autoload": {
+        "psr-4": { "Zpte\\Symfony\\": "src/" }
+    },
+    "repositories": [
+        { "type": "path", "url": "../php-template-engine", "options": { "symlink": true } }
+    ],
+    "minimum-stability": "stable",
+    "prefer-stable": true
+}
