@@ -10,7 +10,7 @@
     "require": {
         "php": ">=8.1",
         "symfony/framework-bundle": "^6.0|^7.0",
-        "zandy/php-template-engine": "^1.18 || dev-main"
+        "zandy/php-template-engine": "^1.17 || dev-main"
     },
     "autoload": {
         "psr-4": { "Zpte\\Symfony\\": "src/" }
