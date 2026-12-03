@@ -36,9 +36,9 @@ class ZpteRenderer
             \Zandy_Template::setValidationEnabled((bool)$this->engineConfig['validation']);
         }
         if (!empty($this->engineConfig['sandbox'])) {
-            $GLOBALS['siteConf']['tpl_sandbox'] = true;
+            \Zandy_Template::setSiteConfValue('tpl_sandbox', true);
             if (!empty($this->engineConfig['sandbox_policy']) && is_array($this->engineConfig['sandbox_policy'])) {
-                $GLOBALS['siteConf']['tpl_sandbox_policy'] = $this->engineConfig['sandbox_policy'];
+                \Zandy_Template::setSiteConfValue('tpl_sandbox_policy', $this->engineConfig['sandbox_policy']);
             }
         }
     }
