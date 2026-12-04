@@ -8,7 +8,7 @@ Symfony 桥：把 [Zandy PHP Template Engine](https://zpte.dev)（ZPTE）作为 
 composer require zandy/zpte-symfony
 ```
 
-（引擎未上 Packagist 前先加 VCS/path 仓库，见引擎 README。）
+（引擎与桥均已发布到 Packagist，直接 `composer require` 即可；仅开发未发布版本时才需 VCS/path 仓库。）
 
 ## 接入
 
