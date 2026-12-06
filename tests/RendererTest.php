@@ -31,7 +31,7 @@ t(strpos($html, '[VIP]') !== false, 'if 指令照常');
 
 t($renderer->validate('<p>ok</p>') === true, 'validate 合法 → true');
 $v = $renderer->validate('<!--{if $a}-->x');
-t(is_array($v) && isset($v[0]['code']) && $v[0]['code'] === 'ZTE101', 'validate 未闭合 → ZTE101 分类');
+t(is_array($v) && isset($v[0]['code']) && $v[0]['code'] === 'ZPTE101', 'validate 未闭合 → ZPTE101 分类（v1.18 规范码）');
 
 /* 关闭校验形态（生产提速配置） */
 $renderer2 = new Zpte\Symfony\Services\ZpteRenderer($viewDir, $cacheDir, array('validation' => false));
