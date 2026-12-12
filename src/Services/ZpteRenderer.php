@@ -24,21 +24,21 @@ class ZpteRenderer
             @mkdir($this->cachePath, 0755, true);
         }
         // 引擎路径边界三键：键级合并（不整表覆盖——保留宿主已设的其他键）
-        \Zandy_Template::setSiteConf(array(
+        \Zpte::setSiteConf(array(
             'tplDir' => $this->viewsPath . '/',
             'tplBaseDir' => dirname($this->viewsPath) . '/',
             'tplCacheBaseDir' => $this->cachePath,
         ));
         if (isset($this->engineConfig['default_escape'])) {
-            \Zandy_Template::setDefaultEscape($this->engineConfig['default_escape']);
+            \Zpte::setDefaultEscape($this->engineConfig['default_escape']);
         }
         if (array_key_exists('validation', $this->engineConfig)) {
-            \Zandy_Template::setValidationEnabled((bool)$this->engineConfig['validation']);
+            \Zpte::setValidationEnabled((bool)$this->engineConfig['validation']);
         }
         if (!empty($this->engineConfig['sandbox'])) {
-            \Zandy_Template::setSiteConfValue('tpl_sandbox', true);
+            \Zpte::setSiteConfValue('tpl_sandbox', true);
             if (!empty($this->engineConfig['sandbox_policy']) && is_array($this->engineConfig['sandbox_policy'])) {
-                \Zandy_Template::setSiteConfValue('tpl_sandbox_policy', $this->engineConfig['sandbox_policy']);
+                \Zpte::setSiteConfValue('tpl_sandbox_policy', $this->engineConfig['sandbox_policy']);
             }
         }
     }
@@ -46,13 +46,13 @@ class ZpteRenderer
     /** 渲染模板（相对 views_path；编译缓存生效） */
     public function render(string $template, array $data = array()): string
     {
-        return \Zandy_Template::outString($template, $this->viewsPath . '/', $this->cachePath, false, $data);
+        return \Zpte::outString($template, $this->viewsPath . '/', $this->cachePath, false, $data);
     }
 
     /** 结构校验：true / ZTE 分类诊断数组 */
     public function validate(string $template): array|bool
     {
-        $errors = \Zandy_Template::validateDetailed($template);
+        $errors = \Zpte::validateDetailed($template);
         return empty($errors) ? true : $errors;
     }
 }
