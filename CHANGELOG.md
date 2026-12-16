@@ -9,6 +9,6 @@
 - **引擎约束收紧**：`zandy/php-template-engine` 升级为 `^1.22.0 || dev-main`，引擎调用迁移至 `Zpte` 门面，路径边界三键与沙箱配置统一走引擎写访问器。
 - **文档与测试**：README 补充 `StreamedResponse` 流式示例、SSE 响应头、长驻进程请求边界 `zpte_defer_reset()` 与 FPM 缓冲注意事项；测试新增 `stream()` / `outStream()` 及 `ContainerBuilder` 加载扩展与自定义配置透传断言。
 
-## 1.0.0（2026-12-05）
+## 1.0.0（2026-12-04）
 
 - 首版发布：以 Bundle 形式接入 Symfony 容器，提供 `zpte.renderer` 服务与 `ZpteRenderer` 类型注入，支持编译缓存渲染、默认转义、沙箱策略与 `validate()` 结构诊断。
