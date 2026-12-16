@@ -107,6 +107,31 @@ tx(function () {
             throw new \RuntimeException('arg2 引擎配置缺键 ' . $key);
         }
     }
+
+    $customPolicy = array(
+        'functions' => array('strtoupper'),
+        'methods' => array('getName'),
+        'properties' => array('name'),
+        'statics' => array('Helper::fmt'),
+    );
+    $customContainer = new Symfony\Component\DependencyInjection\ContainerBuilder();
+    $extension->load(array(array(
+        'default_escape' => 'js',
+        'validation' => false,
+        'sandbox' => true,
+        'sandbox_policy' => $customPolicy,
+    )), $customContainer);
+    $customEngineCfg = $customContainer->getDefinition('zpte.renderer')->getArgument(2);
+    $expectedCustomEngineCfg = array(
+        'default_escape' => 'js',
+        'validation' => false,
+        'sandbox' => true,
+        'sandbox_policy' => $customPolicy,
+    );
+    if ($customEngineCfg !== $expectedCustomEngineCfg) {
+        throw new \RuntimeException('arg2 未原样透传自定义 default_escape / validation / sandbox / sandbox_policy');
+    }
+
     if (!$container->hasAlias('Zpte\\Symfony\\Services\\ZpteRenderer')) {
         throw new \RuntimeException('缺 FQCN alias');
     }
@@ -120,7 +145,7 @@ tx(function () {
     if ($container->getParameter('zpte.views_path') !== '%kernel.project_dir%/templates') {
         throw new \RuntimeException('zpte.views_path 参数默认值错误');
     }
-}, 'ContainerBuilder 加载扩展纯 PHP 注册');
+}, 'ContainerBuilder 加载扩展并原样透传自定义引擎配置');
 
 echo "\n通过: $pass / 失败: $fail\n";
 exit($fail === 0 ? 0 : 1);

@@ -50,12 +50,18 @@ public function user(Zpte\Symfony\Services\ZpteRenderer $zpte): Response
 
 `ZpteRenderer::stream()` returns a lazy `\Generator`: the first-screen skeleton is
 yielded first, then `defer` components in chunks (engine v1.22.0). A plain template
-yields a single full-HTML chunk.
+yields a single full-HTML chunk. Using `defer` or `emitHead => false` requires loading
+the engine-side `plugins/component-defer.php` first.
 
 ```php
 public function feed(Zpte\Symfony\Services\ZpteRenderer $zpte): StreamedResponse
 {
-    return new StreamedResponse(function () use ($zpte) {
+    $items = [
+        ['title' => 'First item'],
+        ['title' => 'Second item'],
+    ];
+
+    return new StreamedResponse(function () use ($zpte, $items) {
         // onChunk 为 null 时逐块 echo + flush，直通 StreamedResponse
         $zpte->outStream('feed.htm', ['items' => $items]);
     });
@@ -68,7 +74,9 @@ For a pure `defer="event"` template, expose a dedicated SSE endpoint
 ```php
 public function events(Zpte\Symfony\Services\ZpteRenderer $zpte): StreamedResponse
 {
-    $response = new StreamedResponse(function () use ($zpte) {
+    $user = ['name' => 'Tom'];
+
+    $response = new StreamedResponse(function () use ($zpte, $user) {
         $zpte->outStream('events.htm', ['user' => $user], null, ['emitHead' => false]);
     });
     $response->headers->set('Content-Type', 'text/event-stream');
@@ -151,12 +159,17 @@ public function user(Zpte\Symfony\Services\ZpteRenderer $zpte): Response
 
 ## 流式渲染
 
-`ZpteRenderer::stream()` 返回惰性 `\Generator`：先产出首屏骨架，`defer` 组件随后分块产出（引擎 v1.22.0）。普通模板只产出单块完整 HTML。
+`ZpteRenderer::stream()` 返回惰性 `\Generator`：先产出首屏骨架，`defer` 组件随后分块产出（引擎 v1.22.0）。普通模板只产出单块完整 HTML。使用 `defer` 或 `emitHead => false` 前，必须先在引擎侧加载 `plugins/component-defer.php`。
 
 ```php
 public function feed(Zpte\Symfony\Services\ZpteRenderer $zpte): StreamedResponse
 {
-    return new StreamedResponse(function () use ($zpte) {
+    $items = [
+        ['title' => 'First item'],
+        ['title' => 'Second item'],
+    ];
+
+    return new StreamedResponse(function () use ($zpte, $items) {
         // onChunk 为 null 时逐块 echo + flush，直通 StreamedResponse
         $zpte->outStream('feed.htm', ['items' => $items]);
     });
@@ -168,7 +181,9 @@ public function feed(Zpte\Symfony\Services\ZpteRenderer $zpte): StreamedResponse
 ```php
 public function events(Zpte\Symfony\Services\ZpteRenderer $zpte): StreamedResponse
 {
-    $response = new StreamedResponse(function () use ($zpte) {
+    $user = ['name' => 'Tom'];
+
+    $response = new StreamedResponse(function () use ($zpte, $user) {
         $zpte->outStream('events.htm', ['user' => $user], null, ['emitHead' => false]);
     });
     $response->headers->set('Content-Type', 'text/event-stream');
