@@ -49,6 +49,25 @@ class ZpteRenderer
         return \Zpte::outString($template, $this->viewsPath . '/', $this->cachePath, false, $data);
     }
 
+    /**
+     * 流式渲染：返回惰性 \Generator，先产出首屏骨架，defer 组件随后分块产出（v1.22.0）
+     *
+     * 普通模板（无 defer 组件）只产出单块完整 HTML；
+     * 纯 defer="event" 模板配合 options['emitHead'] => false 走 SSE 端点。
+     */
+    public function stream(string $template, array $data = array(), array $options = array()): \Generator
+    {
+        return \Zpte::stream($template, $this->viewsPath . '/', $this->cachePath, $data, $options);
+    }
+
+    /**
+     * 回调式流式直出（v1.22.0）：$onChunk 为 null 时逐块 echo 并刷新 OB（供 StreamedResponse 直通）
+     */
+    public function outStream(string $template, array $data = array(), ?callable $onChunk = null, array $options = array()): void
+    {
+        \Zpte::outStream($template, $this->viewsPath . '/', $this->cachePath, $data, $onChunk, $options);
+    }
+
     /** 结构校验：true / ZTE 分类诊断数组 */
     public function validate(string $template): array|bool
     {

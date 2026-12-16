@@ -46,11 +46,55 @@ public function user(Zpte\Symfony\Services\ZpteRenderer $zpte): Response
 }
 ```
 
+## Streaming
+
+`ZpteRenderer::stream()` returns a lazy `\Generator`: the first-screen skeleton is
+yielded first, then `defer` components in chunks (engine v1.22.0). A plain template
+yields a single full-HTML chunk.
+
+```php
+public function feed(Zpte\Symfony\Services\ZpteRenderer $zpte): StreamedResponse
+{
+    return new StreamedResponse(function () use ($zpte) {
+        // onChunk 为 null 时逐块 echo + flush，直通 StreamedResponse
+        $zpte->outStream('feed.htm', ['items' => $items]);
+    });
+}
+```
+
+For a pure `defer="event"` template, expose a dedicated SSE endpoint
+(`options['emitHead'] => false`) and set the SSE headers:
+
+```php
+public function events(Zpte\Symfony\Services\ZpteRenderer $zpte): StreamedResponse
+{
+    $response = new StreamedResponse(function () use ($zpte) {
+        $zpte->outStream('events.htm', ['user' => $user], null, ['emitHead' => false]);
+    });
+    $response->headers->set('Content-Type', 'text/event-stream');
+    $response->headers->set('Cache-Control', 'no-cache');
+    $response->headers->set('X-Accel-Buffering', 'no'); // 关 Nginx fastcgi_buffering
+    return $response;
+}
+```
+
+In long-running workers (Swoole / RoadRunner / FrankenPHP), clear the stream queue
+and render state at each request boundary:
+
+```php
+if (function_exists('zpte_defer_reset')) {
+    zpte_defer_reset();
+}
+```
+
+FPM notes: disable `zlib.output_compression` and (with Nginx) `fastcgi_buffering`,
+or send `X-Accel-Buffering: no`, so chunks are not buffered by the stack.
+
 ## Testing
 
 ```bash
 composer install   # path repo points to the local engine repo
-php tests/RendererTest.php   # 5 real-render cases
+php tests/RendererTest.php   # 8 cases (real render + stream + container wiring)
 ```
 
 ## Template Syntax
@@ -105,11 +149,50 @@ public function user(Zpte\Symfony\Services\ZpteRenderer $zpte): Response
 }
 ```
 
+## 流式渲染
+
+`ZpteRenderer::stream()` 返回惰性 `\Generator`：先产出首屏骨架，`defer` 组件随后分块产出（引擎 v1.22.0）。普通模板只产出单块完整 HTML。
+
+```php
+public function feed(Zpte\Symfony\Services\ZpteRenderer $zpte): StreamedResponse
+{
+    return new StreamedResponse(function () use ($zpte) {
+        // onChunk 为 null 时逐块 echo + flush，直通 StreamedResponse
+        $zpte->outStream('feed.htm', ['items' => $items]);
+    });
+}
+```
+
+纯 `defer="event"` 模板用独立 SSE 端点（`options['emitHead'] => false`），并设置 SSE 头：
+
+```php
+public function events(Zpte\Symfony\Services\ZpteRenderer $zpte): StreamedResponse
+{
+    $response = new StreamedResponse(function () use ($zpte) {
+        $zpte->outStream('events.htm', ['user' => $user], null, ['emitHead' => false]);
+    });
+    $response->headers->set('Content-Type', 'text/event-stream');
+    $response->headers->set('Cache-Control', 'no-cache');
+    $response->headers->set('X-Accel-Buffering', 'no'); // 关 Nginx fastcgi_buffering
+    return $response;
+}
+```
+
+长驻进程（Swoole / RoadRunner / FrankenPHP）在每个请求边界清理流式队列与渲染状态：
+
+```php
+if (function_exists('zpte_defer_reset')) {
+    zpte_defer_reset();
+}
+```
+
+FPM 部署注意：关闭 `zlib.output_compression`，并（配合 Nginx 时）关闭 `fastcgi_buffering` 或发送 `X-Accel-Buffering: no`，避免框架层缓冲整块输出。
+
 ## 测试
 
 ```bash
 composer install   # path repo 指向本地引擎仓
-php tests/RendererTest.php   # 真渲染 5 例
+php tests/RendererTest.php   # 真渲染 + 流式 + 容器接线 8 例
 ```
 
 ## 模板语法
